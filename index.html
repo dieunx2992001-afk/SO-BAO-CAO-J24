@@ -53,12 +53,13 @@ main{padding:22px 26px 36px;min-width:0;max-width:1500px}.page{display:none}.pag
 .pusync{display:inline-block;font:600 11px var(--mono);color:var(--good);background:#e1f0e6;border:1px solid #b9d8c6;border-radius:99px;padding:5px 10px;margin:0 0 12px}.pusync.bad{color:var(--bad);background:#fbe9e7;border-color:#efc2bb}
 .kwrap{max-height:none}.ktable{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums;background:#fff}.ktable th,.ktable td{border:1px solid #9aa3ab;padding:5px 7px;white-space:nowrap}.ktable th{background:#fff;color:#1f2a30;font-size:11px;text-align:center;line-height:1.25;white-space:normal}.ktable th.buy,.ktable th.buy2{background:#c9d9f0}.ktable th.sell,.ktable th.sell2{background:#efe3b0}.ktable th.kh{min-width:90px}.ktable td{text-align:right}.ktable td:nth-child(-n+2){text-align:center}.ktable tr.ktotal td{background:#9cc79a;font-weight:800}.ktable td.kval{font-weight:800}.ktable td.kval.low{color:var(--bad)}.ktable tbody tr:not(.ktotal):hover td{background:#fbf3e9}.kguide{font-size:12px;color:var(--muted);padding:6px 12px}.kguide p{margin:4px 0}.kblock{margin-bottom:18px}.ktitle{font-weight:800;color:var(--title);font-size:13.5px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.ktitle span{font-weight:500;color:var(--muted);font-size:12px}
 @media print{#page-kreport{display:none!important}}
+@media print{#page-bangke{display:none!important}}
 /* v31: kéo bảng S2a lấp đầy trang A4 khi in, không để trống phía dưới */
 @media print{.book{display:flex!important;flex-direction:column}.book>*{flex:0 0 auto}.book:not(.lastpage):not(:has(.signatures)) .report{flex:1 1 auto;height:1px}}
 </style></head>
 <body>
 <header class="top"><div class="brand"><div class="mark">S2a</div><div><b>Sổ S2a-HKD</b><small>Tổng hợp dữ liệu doanh thu hộ kinh doanh</small></div></div><div class="status" id="syncstatus">● Bản v29 · Lưu trên trình duyệt</div></header>
-<div class="shell"><aside><div class="navlabel">Dữ liệu &amp; báo cáo</div><button class="nav active" data-page="import"><span class="ico">⇧</span>Import bán ra</button><button class="nav" data-page="purchase"><span class="ico">⇩</span>Import mua vào</button><button class="nav" data-page="report"><span class="ico">▤</span>Sổ S2a - HKD</button><button class="nav" data-page="kreport"><span class="ico">K</span>Theo dõi hệ số K</button><div class="sidenote">Phiên bản 30<br>Đã tự động lọc hóa đơn trùng khi import (theo MST + ký hiệu + số hóa đơn).<br>Dữ liệu được nén và giữ trên trình duyệt của máy đang sử dụng.<br>Dùng “Sao lưu dữ liệu” để chuyển/đồng bộ sang máy khác.</div></aside>
+<div class="shell"><aside><div class="navlabel">Dữ liệu &amp; báo cáo</div><button class="nav active" data-page="import"><span class="ico">⇧</span>Import bán ra</button><button class="nav" data-page="bangke"><span class="ico">≡</span>Bảng kê bán ra</button><button class="nav" data-page="purchase"><span class="ico">⇩</span>Import mua vào</button><button class="nav" data-page="report"><span class="ico">▤</span>Sổ S2a - HKD</button><button class="nav" data-page="kreport"><span class="ico">K</span>Theo dõi hệ số K</button><div class="sidenote">Phiên bản 31 · Bảng kê có tổng hợp theo tháng &amp; quý<br>Đã tự động lọc hóa đơn trùng khi import (theo MST + ký hiệu + số hóa đơn).<br>Dữ liệu được nén và giữ trên trình duyệt của máy đang sử dụng.<br>Dùng “Sao lưu dữ liệu” để chuyển/đồng bộ sang máy khác.</div></aside>
 <main>
 <section class="page active" id="page-import">
 <div class="head"><div><h1>Import hóa đơn bán ra</h1><p>Nhập file “DANH SÁCH HÓA ĐƠN MÁY TÍNH TIỀN” kết xuất từ cơ quan Thuế. Web tự bỏ các dòng tiêu đề phía trên và đọc đúng 17 trường.</p></div><div class="actions"><button class="btn ghost" id="backupbtn">⬇ Sao lưu dữ liệu</button><button class="btn ghost" id="restorebtn">⬆ Phục hồi dữ liệu</button><input id="restorefile" type="file" accept=".json" style="display:none"><button class="btn ghost" id="undo">↩ Xóa lần import cuối</button><button class="btn ghost" id="dedupe">✂ Dọn dữ liệu trùng</button><button class="btn ghost danger" id="clear">Xóa toàn bộ</button></div></div>
@@ -87,7 +88,28 @@ main{padding:22px 26px 36px;min-width:0;max-width:1500px}.page{display:none}.pag
 <div class="card filters-card"><div class="filters"><div class="field periodsource active" id="month-field"><label>Tháng lập sổ</label><input type="month" id="reportmonth" value="2026-01"></div><div class="periodsource quartergroup" id="quarter-field"><div class="field"><label>Hoặc chọn quý</label><select id="reportquarter"><option value="1">Quý I</option><option value="2">Quý II</option><option value="3">Quý III</option><option value="4">Quý IV</option></select></div><div class="field"><label>Năm</label><select id="reportquarteryear"></select></div></div><div class="periodsource rangegroup" id="range-field"><div class="field"><label>Hoặc từ ngày</label><input type="date" id="reportfrom"></div><div class="field"><label>Đến ngày</label><input type="date" id="reportto"></div></div><div class="field"><label>Hộ kinh doanh</label><select id="reportbusiness"></select></div><div class="field"><label>Hiển thị địa điểm</label><select id="reportlocation"><option value="all">Tất cả nơi có phát sinh + tổng cộng</option></select></div><div class="field"><label>Cách tổng hợp</label><select id="reportmode"><option value="separate">Tách riêng từng địa điểm (mỗi nơi 1 sổ)</option><option value="combined">Gộp chung toàn hộ kinh doanh</option></select></div><label class="dailytoggle" title="Chèn dòng cộng tiền của từng ngày vào sổ, Excel và bản in"><input type="checkbox" id="dailytotals"> Cộng theo ngày trong sổ</label><button class="btn" id="applyperiod">⌕ Lọc kỳ kê khai</button><button class="btn ghost" id="aggregate">Tổng hợp dữ liệu</button><div class="periodstatus" id="periodstatus">Kỳ đang chọn: Tháng 1 năm 2026</div></div></div>
 <details class="card mapping-card"><summary>Quy tắc gán tự động theo MST và ký hiệu hóa đơn</summary><div class="mapping-content"><p class="csub">Web dùng đồng thời MST người bán và ký hiệu đầy đủ để không nhầm ký hiệu 2C26MYY giữa MART 1 và MART 2.</p><div class="mappinggrid" id="locationmappings"></div><div class="mappinghint">Khi một địa điểm không có hóa đơn trong kỳ đã chọn, địa điểm đó sẽ không xuất hiện trong mục “Tất cả nơi có phát sinh”.</div></div></details>
 <div class="card locsummary" id="locsummary" style="display:none"></div><div class="card locsummary" id="daysummary" style="display:none"></div><div class="book"><div class="bookmeta"><div class="business"><span id="businessname">HỘ KINH DOANH NGUYỄN LÊ TRANG THÙY</span><div class="detail">Mã số thuế: <span id="businessmst">056191007189</span></div><div class="detail">Địa chỉ: <span id="businessaddress">86/4 Trần Phú, Phường Nha Trang, Khánh Hòa</span></div></div><div class="formname">Mẫu số S2a-HKD<small>(Kèm theo Thông tư số 152/2025/TT-BTC ngày 31 tháng 12 năm 2025 của Bộ trưởng Bộ Tài chính)</small></div></div><div class="bookhead"><h2>SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ</h2><p class="booklocation">Địa điểm kinh doanh: <span id="booklocation">—</span></p><p id="period">Kỳ kê khai: Tháng 1 năm 2026</p></div><table class="report"><colgroup><col style="width:19%"><col style="width:13%"><col style="width:50%"><col style="width:18%"></colgroup><thead><tr><th colspan="2">Chứng từ</th><th rowspan="2">Diễn giải</th><th rowspan="2">Số tiền</th></tr><tr><th>Số hiệu</th><th>Ngày, tháng</th></tr></thead><tbody id="reportbody"></tbody></table><div id="reportsignatures"></div></div><div class="reportpager" id="reportpager" style="display:none"><button type="button" id="reportfirst" title="Về trang đầu" aria-label="Về trang đầu">|‹</button><button type="button" id="reportprev" title="Trang trước" aria-label="Trang trước">‹</button><span id="reportpageinfo"></span><button type="button" id="reportnext" title="Trang sau" aria-label="Trang sau">›</button><button type="button" id="reportlast" title="Đến trang cuối" aria-label="Đến trang cuối">›|</button></div>
-</section></main></div><div class="printall" id="printall" aria-hidden="true"></div>
+</section><section class="page" id="page-bangke">
+<div class="head"><div><h1>Bảng kê hóa đơn bán ra</h1><p>Gộp toàn bộ dữ liệu ở tab “Import bán ra” thành một bảng kê theo đúng mẫu “DANH SÁCH HÓA ĐƠN MÁY TÍNH TIỀN” của cơ quan Thuế. Chọn thời gian rồi kết xuất Excel gồm 4 sheet: <b>BangKe</b> (chi tiết từng hóa đơn, mặc định giữ cả HĐ bị thay thế/hủy) + <b>TongHop_DiaDiem</b> (cả kỳ) + <b>TongHop_Thang</b> (từng tháng × địa điểm) + <b>TongHop_Quy</b> (từng quý × địa điểm). Các sheet tổng hợp luôn loại HĐ bị thay thế/hủy.</p></div><div class="actions"><button class="btn ghost" id="bkbuild">Tổng hợp &amp; xem trước</button><button class="btn" id="bkexport">⬇ Kết xuất Excel</button></div></div>
+<div class="card"><div class="ctitle">1. Chọn thời gian tổng hợp</div><p class="csub">Chọn nhanh theo tháng / quý / năm, hoặc nhập trực tiếp Từ ngày – Đến ngày (được phép khác năm).</p>
+<div class="filters">
+<div class="field"><label>Từ ngày</label><input type="date" id="bkfrom"></div>
+<div class="field"><label>Đến ngày</label><input type="date" id="bkto"></div>
+<div class="field"><label>Chọn nhanh theo tháng</label><input type="month" id="bkmonth"></div>
+<div class="field"><label>Quý / Năm</label><div class="quartergroup"><select id="bkquarter"><option value="1">Quý I</option><option value="2">Quý II</option><option value="3">Quý III</option><option value="4">Quý IV</option></select><select id="bkyear"></select><button class="btn ghost" type="button" id="bkquarterbtn">Lấy quý</button><button class="btn ghost" type="button" id="bkyearbtn">Lấy cả năm</button></div></div>
+<div class="field"><label>&nbsp;</label><div class="quartergroup"><button class="btn ghost" type="button" data-bkpreset="today">Hôm nay</button><button class="btn ghost" type="button" data-bkpreset="thismonth">Tháng này</button><button class="btn ghost" type="button" data-bkpreset="lastmonth">Tháng trước</button></div></div>
+</div></div>
+<div class="card"><div class="ctitle">2. Phạm vi &amp; tùy chọn</div>
+<div class="filters">
+<div class="field"><label>Hộ kinh doanh (MST người bán)</label><select id="bkbusiness" style="min-width:300px"></select></div>
+<div class="field"><label>Ký hiệu hóa đơn / địa điểm</label><select id="bksymbol" style="min-width:300px"></select></div>
+<div class="field"><label>Sắp xếp bảng kê</label><select id="bksort"><option value="symbol">Theo ký hiệu → số hóa đơn (như file Thuế)</option><option value="date">Theo ngày lập → ký hiệu → số HĐ</option></select></div>
+<label class="dailytoggle" title="Mặc định KHÔNG đánh dấu: bảng kê chi tiết giữ đủ mọi hóa đơn, kể cả HĐ đã bị thay thế/đã bị hủy. Các sheet tổng hợp luôn tự loại các HĐ này (vẫn giữ “Hóa đơn thay thế” còn hiệu lực)."><input type="checkbox" id="bkexclude"> Loại luôn HĐ bị thay thế / bị hủy khỏi bảng kê chi tiết</label>
+<div class="periodstatus" id="bkinfo"></div>
+</div></div>
+<div class="kpis"><div class="kpi"><div class="l">Số hóa đơn trong bảng kê</div><div class="v" id="bkk1">—</div><div class="h">Sau khi lọc thời gian</div></div><div class="kpi"><div class="l">Tổng tiền thanh toán</div><div class="v" id="bkk2" style="font-size:18px">—</div><div class="h">Toàn bộ dòng bảng kê</div></div><div class="kpi"><div class="l">HĐ bị hủy / thay thế</div><div class="v" id="bkk3">—</div><div class="h">Có trong bảng kê, không tính vào tổng hợp</div></div><div class="kpi"><div class="l">Ký hiệu hóa đơn</div><div class="v" id="bkk4">—</div><div class="h">Có phát sinh</div></div></div>
+<div id="bksummary"></div>
+</section>
+</main></div><div class="printall" id="printall" aria-hidden="true"></div>
 <script>
 const MAX=500,SIZE=50,REPORT_PAGE_SIZE=36,REPORT_EXTRA_ROWS_NO_HEADER=6,FINAL_SUMMARY_MAX_ROWS=28,PRINT_BATCH_SIZE=50,DB='so-s2a-hkd-data',DB_VERSION=2,state={batches:[],preview:[],total:0,fields:[],page:1,q:'',periodMode:'month',period:null,reportReady:false,reportByLocation:{},reportTotals:{},reportGrandTotal:0,reportPages:[],reportPage:1,reportStats:null,printBuilding:false,printNextBatchStart:null};
 // ============ ĐỒNG BỘ ĐÁM MÂY (Firebase Firestore, đăng nhập ẩn danh) ============
@@ -589,5 +611,472 @@ return ws}
 function kExport(){const d=kState.data;if(!d)return toast('Vui lòng bấm “Tổng hợp hệ số K” trước.');const wb=XLSX.utils.book_new();d.blocks.forEach(bl=>XLSX.utils.book_append_sheet(wb,kSheet(bl,d.year),('K_'+bl.mst).slice(0,31)));XLSX.writeFile(wb,'Theo_doi_he_so_K_'+(d.sel==='all'?'tat_ca_ho':d.sel)+'_'+d.year+'.xlsx',{compression:true});toast('Đã xuất Excel hệ số K.')}
 function kInit(){kFillFilters();document.getElementById('kbuild').onclick=kBuild;document.getElementById('kexport').onclick=kExport;document.getElementById('kyear').onchange=document.getElementById('kbusiness').onchange=()=>{if(kState.data)kBuild()};document.querySelector('.nav[data-page="kreport"]').addEventListener('click',kFillFilters);const cached=kLoadCache();if(cached&&cached.blocks){const ySel=document.getElementById('kyear');if(![...ySel.options].some(o=>o.value===cached.year))ySel.insertAdjacentHTML('beforeend','<option value="'+cached.year+'">'+cached.year+'</option>');ySel.value=cached.year;document.getElementById('kbusiness').value=cached.sel;kState.data=cached}kRender();const _reload=reload;reload=async function(){const r=await _reload.apply(this,arguments);kMaybeRefresh();return r};const _puReload=puReload;puReload=async function(){const r=await _puReload.apply(this,arguments);kMaybeRefresh();return r};kMaybeRefresh(2500)}
 kInit();
+
+/* ===== BẢNG KÊ BÁN RA: gộp toàn bộ dữ liệu import, chọn thời gian, kết xuất Excel theo mẫu Thuế + tổng hợp theo ký hiệu/địa điểm ===== */
+const bk={result:null,key:'',busy:false};
+const BK_COLS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const BK_MONEY_FMT='#,###.0#####;-#,###.0#####;0';
+function bkEl(id){return document.getElementById(id)}
+function bkPad(n){return String(n).padStart(2,'0')}
+function bkIsCancelled(status){const s=txt(status).toLowerCase();return s.includes('bị thay thế')||s.includes('bị hủy')}
+function bkSplitSymbol(full){const m=normalizeFullSymbol(full).match(/^(\d+)(.*)$/);return m?{model:m[1],symbol:m[2]}:{model:'',symbol:normalizeFullSymbol(full)}}
+function bkBizOrder(mst){const i=BUSINESSES.findIndex(b=>b.mst===mst);return i<0?999:i}
+function bkOptions(){const from=bkEl('bkfrom').value,to=bkEl('bkto').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from)return null;return{from,to,mst:bkEl('bkbusiness').value,symbol:bkEl('bksymbol').value,exclude:bkEl('bkexclude').checked,sort:bkEl('bksort').value}}
+function bkKey(o){return JSON.stringify(o)+'|'+state.total+'|'+state.batches.length}
+function bkMoney(v){if(v===''||v==null)return null;return typeof v==='number'?v:moneyNumber(v)}
+
+async function bkCollect(o,progress){
+  const rows=[];let scanned=0;
+  for(const batch of state.batches){
+    const compact=await getCompactRows(batch);
+    for(const v of compact){
+      scanned++;
+      if(scanned%20000===0){if(progress)progress(scanned);await new Promise(r=>setTimeout(r,0))}
+      const iso=dateToISO(v[5]);if(!iso||iso<o.from||iso>o.to)continue;
+      const mst=normalizeTaxId(v[6]);if(o.mst!=='all'&&mst!==o.mst)continue;
+      const full=fullInvoiceSymbol(v[2],v[3]);if(o.symbol!=='all'&&full!==o.symbol)continue;
+      const cancelled=bkIsCancelled(v[16]);if(o.exclude&&cancelled)continue;
+      rows.push({v,iso,mst,full,cancelled,no:invoiceNoValue(v[4])});
+    }
+  }
+  const byBiz=(a,b)=>bkBizOrder(a.mst)-bkBizOrder(b.mst)||a.mst.localeCompare(b.mst);
+  rows.sort(o.sort==='date'
+    ?(a,b)=>byBiz(a,b)||a.iso.localeCompare(b.iso)||a.full.localeCompare(b.full)||a.no-b.no
+    :(a,b)=>byBiz(a,b)||a.full.localeCompare(b.full)||a.iso.slice(0,4).localeCompare(b.iso.slice(0,4))||a.no-b.no||a.iso.localeCompare(b.iso));
+  return{rows,scanned};
+}
+
+function bkEmptyStat(full,model,symbol){return{full,model,symbol,count:0,cancel:0,minNo:Infinity,maxNo:-Infinity,minRaw:'',maxRaw:'',pre:0,tax:0,disc:0,pay:0}}
+function bkSummarize(rows,o){
+  const groups=new Map();
+  for(const r of rows){
+    let g=groups.get(r.mst);
+    if(!g){g={mst:r.mst,sellerName:txt(r.v[7]),stats:new Map()};groups.set(r.mst,g)}
+    let s=g.stats.get(r.full);
+    if(!s){s=bkEmptyStat(r.full,txt(r.v[2]),txt(r.v[3]));g.stats.set(r.full,s)}
+    if(r.cancelled){s.cancel++;continue}
+    s.count++;
+    if(r.no<s.minNo){s.minNo=r.no;s.minRaw=txt(r.v[4])}
+    if(r.no>s.maxNo){s.maxNo=r.no;s.maxRaw=txt(r.v[4])}
+    s.pre+=bkMoney(r.v[12])||0;s.tax+=bkMoney(r.v[13])||0;s.disc+=bkMoney(r.v[14])||0;s.pay+=bkMoney(r.v[15])||0;
+  }
+  let msts=[...groups.keys()];
+  if(o.mst!=='all'&&!msts.includes(o.mst))msts.push(o.mst);
+  msts.sort((a,b)=>bkBizOrder(a)-bkBizOrder(b)||a.localeCompare(b));
+  return msts.map(mst=>{
+    const g=groups.get(mst)||{mst,sellerName:'',stats:new Map()};
+    const known=BUSINESSES.find(b=>b.mst===mst);
+    const business=known||{mst,name:g.sellerName||('MST '+mst),address:'',locations:[]};
+    const lines=[];
+    business.locations.forEach(loc=>{
+      if(o.symbol!=='all'&&loc.symbol!==o.symbol)return;
+      const sp=bkSplitSymbol(loc.symbol);
+      const stat=g.stats.get(loc.symbol)||bkEmptyStat(loc.symbol,sp.model,sp.symbol);
+      lines.push({loc,stat});
+    });
+    [...g.stats.values()].filter(s=>!business.locations.some(l=>l.symbol===s.full)).sort((a,b)=>a.full.localeCompare(b.full)).forEach(stat=>{
+      lines.push({loc:{id:'—',type:'Chưa khai báo',name:'(Ký hiệu chưa gán địa điểm)',address:'',symbol:stat.full},stat,unmapped:true});
+    });
+    return{business,lines};
+  });
+}
+
+/* ---------- Kết xuất Excel ---------- */
+function bkBorder(){const b={style:'thin',color:{rgb:'000000'}};return{top:b,bottom:b,left:b,right:b}}
+function bkBuildBangKeSheet(rows,o){
+  const ws={},border=bkBorder(),F={name:'Times New Roman',sz:11,color:{rgb:'000000'}};
+  const sTitle={font:{...F,bold:true},alignment:{horizontal:'center',vertical:'center',wrapText:true}};
+  const sHead={font:{...F,bold:true},fill:{patternType:'solid',fgColor:{rgb:'FFCC00'}},border,alignment:{horizontal:'center',vertical:'center',wrapText:true}};
+  const sCenter={font:F,border,alignment:{horizontal:'center',vertical:'center',wrapText:true},numFmt:'@'};
+  const sLeft={font:F,border,alignment:{horizontal:'left',vertical:'center',wrapText:true},numFmt:'@'};
+  const sMoney={font:F,border,alignment:{horizontal:'center',vertical:'center'},numFmt:BK_MONEY_FMT};
+  const sTotLabel={font:{...F,bold:true},border,alignment:{horizontal:'center',vertical:'center'}};
+  const sTotMoney={font:{...F,bold:true},border,alignment:{horizontal:'center',vertical:'center'},numFmt:BK_MONEY_FMT};
+  const put=(c,r,cell)=>{ws[BK_COLS[c]+r]=cell};
+  put(0,3,{t:'s',v:'DANH SÁCH HÓA ĐƠN MÁY TÍNH TIỀN',s:sTitle});
+  put(0,4,{t:'s',v:'Từ ngày '+dateFromISO(o.from)+' đến ngày '+dateFromISO(o.to),s:sTitle});
+  for(let c=1;c<17;c++){put(c,3,{t:'s',v:'',s:sTitle});put(c,4,{t:'s',v:'',s:sTitle})}
+  INVOICE_FIELDS.forEach((f,c)=>put(c,6,{t:'s',v:f,s:sHead}));
+  const totals=[0,0,0,0];
+  rows.forEach((r,i)=>{
+    const rr=7+i,v=r.v;
+    put(0,rr,{t:'n',v:i+1,s:sCenter});
+    for(let c=1;c<17;c++){
+      const field=INVOICE_FIELDS[c],raw=v[c+1];
+      if(MONEY_FIELDS.has(field)){const n=bkMoney(raw);if(n===null)put(c,rr,{t:'s',v:'',s:sMoney});else{put(c,rr,{t:'n',v:n,s:sMoney});totals[c-11]+=n}}
+      else if(c===4)put(c,rr,{t:'s',v:dateFromISO(r.iso),s:sCenter});
+      else put(c,rr,{t:'s',v:txt(raw),s:c>=15?sLeft:sCenter});
+    }
+  });
+  const first=7,last=6+rows.length,totRow=last+1;
+  put(0,totRow,{t:'s',v:'Tổng cộng ('+rows.length.toLocaleString('vi-VN')+' hóa đơn)',s:sTotLabel});
+  for(let c=1;c<11;c++)put(c,totRow,{t:'s',v:'',s:sTotLabel});
+  for(let c=11;c<15;c++)put(c,totRow,{t:'n',f:'SUBTOTAL(9,'+BK_COLS[c]+first+':'+BK_COLS[c]+last+')',v:totals[c-11],s:sTotMoney});
+  put(15,totRow,{t:'s',v:'',s:sTotLabel});put(16,totRow,{t:'s',v:'',s:sTotLabel});
+  ws['!ref']='A1:Q'+totRow;
+  ws['!merges']=[{s:{r:2,c:0},e:{r:2,c:16}},{s:{r:3,c:0},e:{r:3,c:16}},{s:{r:totRow-1,c:0},e:{r:totRow-1,c:10}}];
+  ws['!cols']=[7.8,11.7,11.7,11.7,19.5,31.25,31.25,31.25,31.25,31.25,31.25,11.7,11.7,19.5,19.5,19.5,50.8].map(w=>({wch:w}));
+  const rh=[];rh[5]={hpt:50};ws['!rows']=rh;
+  ws['!autofilter']={ref:'A6:Q'+last};
+  return{ws,first,last};
+}
+function bkPeriodLabel(o){
+  const [fy,fm,fd]=o.from.split('-').map(Number),[ty,tm,td]=o.to.split('-').map(Number),lastDay=(y,m)=>new Date(y,m,0).getDate();
+  if(fy===ty&&fd===1&&td===lastDay(ty,tm)){
+    if(fm===tm)return 'Tháng '+fm+' năm '+fy;
+    if(fm===1&&tm===12)return 'Năm '+fy;
+    if((fm-1)%3===0&&tm===fm+2)return 'Quý '+['I','II','III','IV'][(fm-1)/3]+' năm '+fy;
+  }
+  return o.from===o.to?'Ngày '+dateFromISO(o.from):'Từ ngày '+dateFromISO(o.from)+' đến ngày '+dateFromISO(o.to);
+}
+function bkBuildSummarySheet(groups,o,bangke){
+  const ws={},b={style:'thin',color:{rgb:'000000'}},border={top:b,bottom:b,left:b,right:b},font={name:'Arial',sz:11,color:{rgb:'000000'}},merges=[],rh=[];
+  const NC=8,first=bangke.first,last=bangke.last,R=col=>"BangKe!$"+col+"$"+first+":$"+col+"$"+last,q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const fill=rgb=>({patternType:'solid',fgColor:{rgb}});
+  const sTitle={font:{...font,bold:true,sz:14},alignment:{vertical:'center',horizontal:'center',wrapText:true}};
+  const sCenterInfo={font,alignment:{vertical:'center',horizontal:'center',wrapText:true}};
+  const sHead={font:{...font,bold:true},border,fill:fill('EEF3F2'),alignment:{vertical:'center',horizontal:'center',wrapText:true}};
+  const sText={font,border,alignment:{vertical:'center',horizontal:'left',wrapText:true}};
+  const sNum={font,border,alignment:{vertical:'center',horizontal:'right'},numFmt:'#,##0',z:'#,##0'};
+  const sFoot={font:{...font,bold:true},border,fill:fill('F3F3F3'),alignment:{vertical:'center',horizontal:'left',wrapText:true}};
+  const sFootNum={...sFoot,alignment:{vertical:'center',horizontal:'right'},numFmt:'#,##0'};
+  const put=(c,r,cell)=>{ws[BK_COLS[c]+r]=cell};
+  const fullRow=(r,v,s)=>{put(0,r,{t:'s',v,s});for(let c=1;c<NC;c++)put(c,r,{t:'s',v:'',s});merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}})};
+  const label=bkPeriodLabel(o),footRows=[];
+  let r=1;
+  groups.forEach((g,gi)=>{
+    const bz=g.business;
+    if(gi>0)r+=2;
+    fullRow(r,'BẢNG TỔNG HỢP DOANH THU THEO TỪNG ĐỊA ĐIỂM',sTitle);rh[r-1]={hpt:24};r++;
+    fullRow(r,bz.name+' - MST: '+bz.mst,sCenterInfo);r++;
+    fullRow(r,'Kỳ kê khai: '+label,sCenterInfo);r++;
+    r++;
+    ['Mã địa điểm','Tên địa điểm','Địa chỉ','Ký hiệu HĐ','Số hóa đơn','Doanh thu','Thuế GTGT (1%)','Thuế TNCN (0,5%)'].forEach((h,c)=>put(c,r,{t:'s',v:h,s:sHead}));rh[r-1]={hpt:30};r++;
+    const start=r,sum={count:0,pay:0,vat:0,pit:0};
+    g.lines.forEach(line=>{
+      const s=line.stat,loc=line.loc,vat=Math.round(s.pay*.01),pit=Math.round(s.pay*.005);
+      const valid=R('F')+','+q(bz.mst)+','+R('B')+','+q(s.model)+','+R('C')+','+q(s.symbol)+','+R('P')+',"<>*bị thay thế*",'+R('P')+',"<>*bị hủy*"';
+      put(0,r,{t:'s',v:loc.id,s:sText});put(1,r,{t:'s',v:loc.name,s:sText});put(2,r,{t:'s',v:loc.address,s:sText});put(3,r,{t:'s',v:s.full,s:sText});
+      put(4,r,{t:'n',f:'COUNTIFS('+valid+')',v:s.count,s:sNum});
+      put(5,r,{t:'n',f:'SUMIFS('+R('O')+','+valid+')',v:s.pay,s:sNum});
+      put(6,r,{t:'n',f:'ROUND(F'+r+'*1%,0)',v:vat,s:sNum});
+      put(7,r,{t:'n',f:'ROUND(F'+r+'*0.5%,0)',v:pit,s:sNum});
+      sum.count+=s.count;sum.pay+=s.pay;sum.vat+=vat;sum.pit+=pit;r++;
+    });
+    const end=r-1,sf=(col,v)=>({t:'n',f:end>=start?'SUM('+col+start+':'+col+end+')':'0',v,s:sFootNum});
+    put(0,r,{t:'s',v:'Cộng toàn hộ kinh doanh',s:sFoot});for(let c=1;c<4;c++)put(c,r,{t:'s',v:'',s:sFoot});merges.push({s:{r:r-1,c:0},e:{r:r-1,c:3}});
+    put(4,r,sf('E',sum.count));put(5,r,sf('F',sum.pay));put(6,r,sf('G',sum.vat));put(7,r,sf('H',sum.pit));
+    footRows.push({r,sum});r++;
+  });
+  if(groups.length>1){
+    r++;
+    const tot=footRows.reduce((a,x)=>({count:a.count+x.sum.count,pay:a.pay+x.sum.pay,vat:a.vat+x.sum.vat,pit:a.pit+x.sum.pit}),{count:0,pay:0,vat:0,pit:0});
+    const gf=(col,v)=>({t:'n',f:footRows.map(x=>col+x.r).join('+'),v,s:{...sFootNum,fill:fill('DFEAE7')}});
+    const sG={...sFoot,fill:fill('DFEAE7')};
+    put(0,r,{t:'s',v:'TỔNG CỘNG TẤT CẢ HỘ KINH DOANH',s:sG});for(let c=1;c<4;c++)put(c,r,{t:'s',v:'',s:sG});merges.push({s:{r:r-1,c:0},e:{r:r-1,c:3}});
+    put(4,r,gf('E',tot.count));put(5,r,gf('F',tot.pay));put(6,r,gf('G',tot.vat));put(7,r,gf('H',tot.pit));r++;
+  }
+  r++;
+  put(0,r,{t:'s',v:'Ghi chú: Số hóa đơn và doanh thu lấy bằng công thức từ sheet BangKe, không gồm hóa đơn đã bị hủy / đã bị thay thế (cùng nguyên tắc Sổ S2a-HKD).',s:{font:{...font,sz:10},alignment:{vertical:'center',horizontal:'left',wrapText:true}}});
+  merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}});rh[r-1]={hpt:28};
+  ws['!ref']='A1:H'+r;ws['!merges']=merges;ws['!rows']=rh;
+  ws['!cols']=[{wch:12},{wch:34},{wch:52},{wch:13},{wch:11},{wch:16},{wch:15},{wch:15}];
+  ws['!views']=[{showGridLines:false}];
+  ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:0};
+  return ws;
+}
+
+/* ---------- v31: Tổng hợp theo THÁNG và theo QUÝ cho từng địa điểm ---------- */
+const BK_QNAMES=['I','II','III','IV'];
+function bkMonthKey(iso){return iso.slice(5,7)+'/'+iso.slice(0,4)}
+function bkQuarterOf(iso){return Math.floor((Number(iso.slice(5,7))-1)/3)+1}
+function bkZero(){return{count:0,pre:0,tax:0,disc:0,pay:0,cancel:0,cancelPay:0}}
+function bkAddStat(a,b){for(const k in a)a[k]+=b[k]||0;return a}
+/* stats.get(mst+'|'+full+'|'+MM/YYYY) */
+function bkPeriodStats(rows){
+  const m=new Map(),months=new Map();
+  for(const r of rows){
+    const mk=bkMonthKey(r.iso),key=r.mst+'|'+r.full+'|'+mk;
+    let s=m.get(key);if(!s){s=bkZero();m.set(key,s)}
+    if(!months.has(r.mst))months.set(r.mst,new Set());months.get(r.mst).add(mk);
+    const pay=bkMoney(r.v[15])||0;
+    if(r.cancelled){s.cancel++;s.cancelPay+=pay;continue}
+    s.count++;s.pre+=bkMoney(r.v[12])||0;s.tax+=bkMoney(r.v[13])||0;s.disc+=bkMoney(r.v[14])||0;s.pay+=pay;
+  }
+  const sortM=arr=>[...arr].sort((a,b)=>a.slice(3).localeCompare(b.slice(3))||a.slice(0,2).localeCompare(b.slice(0,2)));
+  const monthsOf=mst=>sortM(months.get(mst)||[]);
+  const yearsOf=mst=>[...new Set(monthsOf(mst).map(x=>x.slice(3)))].sort();
+  const get=(mst,full,mk)=>m.get(mst+'|'+full+'|'+mk)||bkZero();
+  const quarter=(mst,full,y,q)=>{const t=bkZero();for(let i=1;i<=3;i++)bkAddStat(t,get(mst,full,bkPad((q-1)*3+i)+'/'+y));return t};
+  return{get,quarter,monthsOf,yearsOf};
+}
+function bkSheetStyles(){
+  const b={style:'thin',color:{rgb:'000000'}},border={top:b,bottom:b,left:b,right:b},F={name:'Times New Roman',sz:11,color:{rgb:'000000'}},fill=rgb=>({patternType:'solid',fgColor:{rgb}});
+  const al=(h)=>({horizontal:h,vertical:'center',wrapText:true});
+  return{
+    title:{font:{...F,bold:true},alignment:al('center')},
+    head:{font:{...F,bold:true},fill:fill('FFCC00'),border,alignment:al('center')},
+    c:{font:F,border,alignment:al('center'),numFmt:'@'},
+    l:{font:F,border,alignment:al('left'),numFmt:'@'},
+    cnt:{font:F,border,alignment:al('center'),numFmt:'#,##0'},
+    money:{font:F,border,alignment:al('center'),numFmt:BK_MONEY_FMT},
+    biz:{font:{...F,bold:true},fill:fill('DDEBF7'),border,alignment:al('left')},
+    subL:{font:{...F,bold:true},fill:fill('FFF2CC'),border,alignment:al('center')},
+    subCnt:{font:{...F,bold:true},fill:fill('FFF2CC'),border,alignment:al('center'),numFmt:'#,##0'},
+    subMoney:{font:{...F,bold:true},fill:fill('FFF2CC'),border,alignment:al('center'),numFmt:BK_MONEY_FMT},
+    totL:{font:{...F,bold:true},fill:fill('FFE699'),border,alignment:al('center')},
+    totCnt:{font:{...F,bold:true},fill:fill('FFE699'),border,alignment:al('center'),numFmt:'#,##0'},
+    totMoney:{font:{...F,bold:true},fill:fill('FFE699'),border,alignment:al('center'),numFmt:BK_MONEY_FMT},
+    note:{font:{...F,italic:true,sz:10},alignment:{horizontal:'left',vertical:'center',wrapText:true}}
+  };
+}
+function bkCol(n){let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function bkSheetFrame(ws,NC,title,sub,heads,S,merges){
+  const put=(c,r,cell)=>{ws[bkCol(c)+r]=cell};
+  put(0,3,{t:'s',v:title,s:S.title});put(0,4,{t:'s',v:sub,s:S.title});
+  for(let c=1;c<NC;c++){put(c,3,{t:'s',v:'',s:S.title});put(c,4,{t:'s',v:'',s:S.title})}
+  merges.push({s:{r:2,c:0},e:{r:2,c:NC-1}},{s:{r:3,c:0},e:{r:3,c:NC-1}});
+  heads.forEach((h,c)=>put(c,6,{t:'s',v:h,s:S.head}));
+  return put;
+}
+/* Điều kiện COUNTIFS/SUMIFS trỏ về sheet BangKe (ngày lập dạng text dd/mm/yyyy) */
+function bkCrit(bangke,mst,stat){
+  const R=col=>"BangKe!$"+col+"$"+bangke.first+":$"+col+"$"+bangke.last,q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  return{R,q,base:R('F')+','+q(mst)+','+R('B')+','+q(stat.model)+','+R('C')+','+q(stat.symbol),
+    valid:','+R('P')+',"<>*bị thay thế*",'+R('P')+',"<>*bị hủy*"'};
+}
+function bkBuildMonthSheet(groups,o,bangke,P){
+  const S=bkSheetStyles(),ws={},merges=[],NC=14,rh=[];
+  const heads=['STT','Tháng','Mã địa điểm','Tên địa điểm','Ký hiệu hóa đơn','Số lượng hóa đơn','Tổng tiền chưa thuế','Tổng tiền thuế','Tổng tiền chiết khấu thương mại','Tổng tiền thanh toán','Thuế GTGT (1%)','Thuế TNCN (0,5%)','Số HĐ bị thay thế/hủy (đã loại)','Tiền HĐ bị thay thế/hủy (đã loại)'];
+  const put=bkSheetFrame(ws,NC,'BẢNG TỔNG HỢP HÓA ĐƠN THEO THÁNG VÀ ĐỊA ĐIỂM','Từ ngày '+dateFromISO(o.from)+' đến ngày '+dateFromISO(o.to)+' (đã loại hóa đơn bị thay thế / bị hủy)',heads,S,merges);
+  rh[5]={hpt:50};
+  let r=7,stt=0;const bizTotals=[];
+  const sumCells=(rr,rowsList,sL,sC,sM,label,labelFrom,labelTo)=>{
+    for(let c=0;c<NC;c++)put(c,rr,{t:'s',v:'',s:sL});
+    put(labelFrom,rr,{t:'s',v:label,s:sL});merges.push({s:{r:rr-1,c:labelFrom},e:{r:rr-1,c:labelTo}});
+    for(let c=5;c<NC;c++){const col=bkCol(c),cnt=(c===5||c===12);
+      put(c,rr,{t:'n',f:rowsList.length?rowsList.map(x=>typeof x==='number'?col+x:'SUM('+col+x[0]+':'+col+x[1]+')').join('+'):'0',v:0,s:cnt?sC:sM});}
+  };
+  groups.forEach(g=>{
+    const bz=g.business,months=P.monthsOf(bz.mst);if(!months.length)return;
+    for(let c=0;c<NC;c++)put(c,r,{t:'s',v:'',s:S.biz});
+    put(0,r,{t:'s',v:bz.name+' - MST: '+bz.mst,s:S.biz});merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}});r++;
+    const monthTotals=[],acc=bkZero();
+    months.forEach(mk=>{
+      const start=r,mAcc=bkZero();
+      g.lines.forEach(line=>{
+        const st=line.stat,loc=line.loc,x=P.get(bz.mst,st.full,mk),C=bkCrit(bangke,bz.mst,st),mc=','+C.R('E')+','+C.q('*/'+mk);
+        stt++;bkAddStat(mAcc,x);
+        put(0,r,{t:'n',v:stt,s:S.c});put(1,r,{t:'s',v:mk,s:S.c});put(2,r,{t:'s',v:loc.id,s:S.c});put(3,r,{t:'s',v:loc.name,s:S.l});put(4,r,{t:'s',v:st.full,s:S.c});
+        put(5,r,{t:'n',f:'COUNTIFS('+C.base+mc+C.valid+')',v:x.count,s:S.cnt});
+        ['L','M','N','O'].forEach((col,i)=>put(6+i,r,{t:'n',f:'SUMIFS('+C.R(col)+','+C.base+mc+C.valid+')',v:[x.pre,x.tax,x.disc,x.pay][i],s:S.money}));
+        put(10,r,{t:'n',f:'ROUND(J'+r+'*1%,0)',v:Math.round(x.pay*.01),s:S.money});
+        put(11,r,{t:'n',f:'ROUND(J'+r+'*0.5%,0)',v:Math.round(x.pay*.005),s:S.money});
+        put(12,r,{t:'n',f:'COUNTIFS('+C.base+mc+','+C.R('P')+',"*bị thay thế*")+COUNTIFS('+C.base+mc+','+C.R('P')+',"*bị hủy*")',v:x.cancel,s:S.cnt});
+        put(13,r,{t:'n',f:'SUMIFS('+C.R('O')+','+C.base+mc+','+C.R('P')+',"*bị thay thế*")+SUMIFS('+C.R('O')+','+C.base+mc+','+C.R('P')+',"*bị hủy*")',v:x.cancelPay,s:S.money});
+        r++;
+      });
+      sumCells(r,[[start,r-1]],S.subL,S.subCnt,S.subMoney,'Cộng tháng '+mk,1,4);
+      bkFillSumValues(ws,r,mAcc);monthTotals.push(r);bkAddStat(acc,mAcc);r++;
+    });
+    sumCells(r,monthTotals,S.totL,S.totCnt,S.totMoney,'Cộng '+bz.name,1,4);bkFillSumValues(ws,r,acc);bizTotals.push({r,acc});r+=2;
+  });
+  if(bizTotals.length>1){
+    const all=bizTotals.reduce((a,x)=>bkAddStat(a,x.acc),bkZero());
+    sumCells(r,bizTotals.map(x=>x.r),S.totL,S.totCnt,S.totMoney,'TỔNG CỘNG TẤT CẢ HỘ KINH DOANH',1,4);bkFillSumValues(ws,r,all);r+=2;
+  }
+  put(0,r,{t:'s',v:'Ghi chú: Số liệu lấy bằng công thức COUNTIFS/SUMIFS từ sheet BangKe theo MST + ký hiệu hóa đơn + tháng của ngày lập; không gồm hóa đơn đã bị thay thế / đã bị hủy (2 cột cuối thống kê riêng các HĐ đã loại).',s:S.note});
+  merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}});rh[r-1]={hpt:30};
+  ws['!ref']='A1:'+bkCol(NC-1)+r;ws['!merges']=merges;ws['!rows']=rh;
+  ws['!cols']=[6,10,11.7,38,13,12,15,13,15,17,14,14,13,16].map(w=>({wch:w}));
+  ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:0};
+  return ws;
+}
+/* Ghi giá trị tính sẵn cho các dòng cộng (để file mở ra có số ngay, Excel sẽ tự tính lại công thức) */
+function bkFillSumValues(ws,r,a){
+  const vals={5:a.count,6:a.pre,7:a.tax,8:a.disc,9:a.pay,10:Math.round(a.pay*.01),11:Math.round(a.pay*.005),12:a.cancel,13:a.cancelPay};
+  for(const c in vals){const cell=ws[bkCol(Number(c))+r];if(cell)cell.v=vals[c]}
+}
+function bkBuildQuarterSheet(groups,o,bangke,P){
+  const S=bkSheetStyles(),ws={},merges=[],rh=[];
+  const heads=['STT','Năm','Mã địa điểm','Tên địa điểm','Ký hiệu hóa đơn'];
+  BK_QNAMES.forEach(q=>heads.push('Quý '+q+' – Số HĐ','Quý '+q+' – Tổng tiền thanh toán'));
+  heads.push('Cả năm – Số HĐ','Cả năm – Tổng tiền thanh toán','Thuế GTGT (1%)','Thuế TNCN (0,5%)');
+  const NC=heads.length;
+  const put=bkSheetFrame(ws,NC,'BẢNG TỔNG HỢP HÓA ĐƠN THEO QUÝ VÀ ĐỊA ĐIỂM','Dữ liệu từ ngày '+dateFromISO(o.from)+' đến ngày '+dateFromISO(o.to)+' (đã loại hóa đơn bị thay thế / bị hủy)',heads,S,merges);
+  rh[5]={hpt:50};
+  let r=7,stt=0;const bizTotals=[];
+  const sumRow=(rr,list,sL,sC,sM,label,vals)=>{
+    for(let c=0;c<NC;c++)put(c,rr,{t:'s',v:'',s:sL});
+    put(1,rr,{t:'s',v:label,s:sL});merges.push({s:{r:rr-1,c:1},e:{r:rr-1,c:4}});
+    for(let c=5;c<NC;c++){const col=bkCol(c),isCnt=(c<13?(c-5)%2===0:c===13);
+      put(c,rr,{t:'n',f:list.map(x=>typeof x==='number'?col+x:'SUM('+col+x[0]+':'+col+x[1]+')').join('+')||'0',v:vals[c-5]||0,s:isCnt?sC:sM});}
+  };
+  const vecOf=(qs)=>{const v=[];let cnt=0,pay=0;qs.forEach(x=>{v.push(x.count,x.pay);cnt+=x.count;pay+=x.pay});v.push(cnt,pay,Math.round(pay*.01),Math.round(pay*.005));return v};
+  const addVec=(a,b)=>a.map((x,i)=>x+b[i]);
+  groups.forEach(g=>{
+    const bz=g.business,years=P.yearsOf(bz.mst);if(!years.length)return;
+    for(let c=0;c<NC;c++)put(c,r,{t:'s',v:'',s:S.biz});
+    put(0,r,{t:'s',v:bz.name+' - MST: '+bz.mst,s:S.biz});merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}});r++;
+    const yearRows=[];let bizVec=new Array(NC-5).fill(0);
+    years.forEach(y=>{
+      const start=r;let yVec=new Array(NC-5).fill(0);
+      g.lines.forEach(line=>{
+        const st=line.stat,loc=line.loc,C=bkCrit(bangke,bz.mst,st);
+        const qs=[1,2,3,4].map(q=>P.quarter(bz.mst,st.full,y,q)),vec=vecOf(qs);yVec=addVec(yVec,vec);stt++;
+        put(0,r,{t:'n',v:stt,s:S.c});put(1,r,{t:'s',v:y,s:S.c});put(2,r,{t:'s',v:loc.id,s:S.c});put(3,r,{t:'s',v:loc.name,s:S.l});put(4,r,{t:'s',v:st.full,s:S.c});
+        [1,2,3,4].forEach((q,i)=>{
+          const ms='{'+[1,2,3].map(k=>'"*/'+bkPad((q-1)*3+k)+'/'+y+'"').join(',')+'}',mc=','+C.R('E')+','+ms;
+          put(5+2*i,r,{t:'n',f:'SUM(COUNTIFS('+C.base+mc+C.valid+'))',v:qs[i].count,s:S.cnt});
+          put(6+2*i,r,{t:'n',f:'SUM(SUMIFS('+C.R('O')+','+C.base+mc+C.valid+'))',v:qs[i].pay,s:S.money});
+        });
+        put(13,r,{t:'n',f:'F'+r+'+H'+r+'+J'+r+'+L'+r,v:vec[8],s:S.cnt});
+        put(14,r,{t:'n',f:'G'+r+'+I'+r+'+K'+r+'+M'+r,v:vec[9],s:S.money});
+        put(15,r,{t:'n',f:'ROUND(O'+r+'*1%,0)',v:vec[10],s:S.money});
+        put(16,r,{t:'n',f:'ROUND(O'+r+'*0.5%,0)',v:vec[11],s:S.money});
+        r++;
+      });
+      sumRow(r,[[start,r-1]],S.subL,S.subCnt,S.subMoney,'Cộng năm '+y,yVec);yearRows.push(r);bizVec=addVec(bizVec,yVec);r++;
+    });
+    sumRow(r,yearRows,S.totL,S.totCnt,S.totMoney,'Cộng '+bz.name,bizVec);bizTotals.push({r,vec:bizVec});r+=2;
+  });
+  if(bizTotals.length>1){sumRow(r,bizTotals.map(x=>x.r),S.totL,S.totCnt,S.totMoney,'TỔNG CỘNG TẤT CẢ HỘ KINH DOANH',bizTotals.reduce((a,x)=>addVec(a,x.vec),new Array(NC-5).fill(0)));r+=2}
+  put(0,r,{t:'s',v:'Ghi chú: Quý chỉ gồm các ngày nằm trong thời gian đã chọn khi kết xuất (chọn “Lấy cả năm” để có đủ 4 quý). Không gồm hóa đơn đã bị thay thế / đã bị hủy.',s:S.note});
+  merges.push({s:{r:r-1,c:0},e:{r:r-1,c:NC-1}});rh[r-1]={hpt:30};
+  ws['!ref']='A1:'+bkCol(NC-1)+r;ws['!merges']=merges;ws['!rows']=rh;
+  ws['!cols']=[6,8,11.7,38,13,10,16,10,16,10,16,10,16,11,17,14,14].map(w=>({wch:w}));
+  ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:0};
+  return ws;
+}
+function bkPeriodPreview(res){
+  const P=res.period;let html='';
+  res.groups.forEach(g=>{
+    const bz=g.business,months=P.monthsOf(bz.mst);if(!months.length)return;
+    const years=P.yearsOf(bz.mst),qcols=[];years.forEach(y=>[1,2,3,4].forEach(q=>qcols.push({y,q})));
+    const usedQ=qcols.filter(c=>g.lines.some(l=>P.quarter(bz.mst,l.stat.full,c.y,c.q).count||P.quarter(bz.mst,l.stat.full,c.y,c.q).cancel));
+    const tm=months.map(()=>0),tq=usedQ.map(()=>0);let tAll=0;
+    const body=g.lines.map(l=>{
+      const mv=months.map((mk,i)=>{const p=P.get(bz.mst,l.stat.full,mk).pay;tm[i]+=p;return p});
+      const qv=usedQ.map((c,i)=>{const p=P.quarter(bz.mst,l.stat.full,c.y,c.q).pay;tq[i]+=p;return p});
+      const all=mv.reduce((a,b)=>a+b,0);tAll+=all;
+      return '<tr><td>'+esc(l.loc.id)+'</td><td>'+esc(l.loc.name)+'</td><td>'+esc(l.stat.full)+'</td>'+mv.map(v=>'<td class="num">'+fmt(v)+'</td>').join('')+qv.map(v=>'<td class="num" style="background:#f6efe4">'+fmt(v)+'</td>').join('')+'<td class="num"><b>'+fmt(all)+'</b></td></tr>';
+    }).join('');
+    html+='<div class="card locsummary"><h3>Doanh thu theo tháng &amp; quý · '+esc(bz.name)+'</h3><p class="csub">Tổng tiền thanh toán, đã loại HĐ bị thay thế / bị hủy. Cột nền đậm là cộng theo quý. Excel có thêm số lượng HĐ, tiền thuế, chiết khấu và HĐ bị loại.</p><div style="overflow:auto"><table class="loctable"><thead><tr><th>Mã</th><th>Tên địa điểm</th><th>Ký hiệu</th>'+months.map(m=>'<th class="num">T'+esc(m)+'</th>').join('')+usedQ.map(c=>'<th class="num" style="background:#ecdcc6">Quý '+BK_QNAMES[c.q-1]+'/'+c.y+'</th>').join('')+'<th class="num">Cộng kỳ</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="3">Cộng toàn hộ kinh doanh</td>'+tm.map(v=>'<td class="num">'+fmt(v)+'</td>').join('')+tq.map(v=>'<td class="num">'+fmt(v)+'</td>').join('')+'<td class="num">'+fmt(tAll)+'</td></tr></tfoot></table></div></div>';
+  });
+  return html;
+}
+
+function bkBuildWorkbook(res){
+  const wb=XLSX.utils.book_new();
+  const bkSheet=bkBuildBangKeSheet(res.rows,res.opts);
+  bkSheet.rows=res.rows;
+  XLSX.utils.book_append_sheet(wb,bkSheet.ws,'BangKe');
+  XLSX.utils.book_append_sheet(wb,bkBuildSummarySheet(res.groups,res.opts,bkSheet),'TongHop_DiaDiem');
+  XLSX.utils.book_append_sheet(wb,bkBuildMonthSheet(res.groups,res.opts,bkSheet,res.period),'TongHop_Thang');
+  XLSX.utils.book_append_sheet(wb,bkBuildQuarterSheet(res.groups,res.opts,bkSheet,res.period),'TongHop_Quy');
+  return wb;
+}
+function bkFileName(o){const who=o.mst==='all'?'tat_ca_HKD':o.mst;const sym=o.symbol==='all'?'':'_'+o.symbol;return 'Bang_ke_HD_ban_ra_'+who+sym+'_'+o.from.replace(/-/g,'')+'_'+o.to.replace(/-/g,'')+'.xlsx'}
+
+/* ---------- Giao diện ---------- */
+function bkFillBusinesses(){
+  const sel=bkEl('bkbusiness');if(!sel)return;const prev=sel.value||'all';
+  const extra=[...new Set(state.batches.flatMap(b=>b.taxIds||[]))].filter(m=>!BUSINESSES.some(b=>b.mst===m)).sort();
+  sel.innerHTML='<option value="all">Tất cả hộ kinh doanh</option>'+BUSINESSES.map(b=>'<option value="'+b.mst+'">'+esc(b.name+' - MST '+b.mst)+'</option>').join('')+extra.map(m=>'<option value="'+m+'">MST '+esc(m)+' (chưa khai báo)</option>').join('');
+  sel.value=[...sel.options].some(x=>x.value===prev)?prev:'all';bkFillSymbols();
+}
+function bkFillSymbols(){
+  const sel=bkEl('bksymbol'),mst=bkEl('bkbusiness').value,prev=sel.value||'all',opts=new Map();
+  const bizs=mst==='all'?BUSINESSES:BUSINESSES.filter(b=>b.mst===mst);
+  bizs.forEach(b=>b.locations.forEach(l=>{if(!opts.has(l.symbol))opts.set(l.symbol,l.symbol+' – '+l.id+' '+l.name+(mst==='all'?' ('+b.name.replace(/^HỘ KINH DOANH\s*/i,'')+')':''))}));
+  state.batches.forEach(b=>{if(mst!=='all'&&!(b.taxIds||[]).includes(mst))return;(b.symbols||[]).forEach(s=>{if(!opts.has(s))opts.set(s,s+' – (chưa gán địa điểm)')})});
+  sel.innerHTML='<option value="all">Tất cả ký hiệu / địa điểm</option>'+[...opts.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');
+  sel.value=[...sel.options].some(x=>x.value===prev)?prev:'all';
+}
+function bkSetRange(from,to){bkEl('bkfrom').value=from;bkEl('bkto').value=to;bkInvalidate()}
+function bkMonthRange(y,m){return[y+'-'+bkPad(m)+'-01',y+'-'+bkPad(m)+'-'+bkPad(new Date(y,m,0).getDate())]}
+function bkPreset(kind){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
+  if(kind==='month'){const v=bkEl('bkmonth').value;if(!/^\d{4}-\d{2}$/.test(v))return;const p=v.split('-').map(Number);bkSetRange(...bkMonthRange(p[0],p[1]))}
+  else if(kind==='quarter'){const yy=Number(bkEl('bkyear').value),qq=Number(bkEl('bkquarter').value),fm=(qq-1)*3+1;bkSetRange(yy+'-'+bkPad(fm)+'-01',bkMonthRange(yy,fm+2)[1])}
+  else if(kind==='year'){const yy=Number(bkEl('bkyear').value);bkSetRange(yy+'-01-01',yy+'-12-31')}
+  else if(kind==='thismonth'){bkEl('bkmonth').value=y+'-'+bkPad(m);bkSetRange(...bkMonthRange(y,m))}
+  else if(kind==='lastmonth'){const d=new Date(y,m-2,1);bkEl('bkmonth').value=d.getFullYear()+'-'+bkPad(d.getMonth()+1);bkSetRange(...bkMonthRange(d.getFullYear(),d.getMonth()+1))}
+  else if(kind==='today'){const t=y+'-'+bkPad(m)+'-'+bkPad(now.getDate());bkSetRange(t,t)}
+  bkSavePrefs();
+}
+const BK_PREFS='so-s2a-hkd-bangke-prefs-v3';
+function bkSavePrefs(){try{localStorage.setItem(BK_PREFS,JSON.stringify({from:bkEl('bkfrom').value,to:bkEl('bkto').value,mst:bkEl('bkbusiness').value,symbol:bkEl('bksymbol').value,exclude:bkEl('bkexclude').checked,sort:bkEl('bksort').value}))}catch(e){}}
+function bkLoadPrefs(){try{return JSON.parse(localStorage.getItem(BK_PREFS)||'null')}catch(e){return null}}
+function bkInvalidate(){bk.result=null;bk.key='';bkRender()}
+function bkBusy(on,msg){bk.busy=on;['bkbuild','bkexport'].forEach(id=>{const b=bkEl(id);if(b)b.disabled=on});const info=bkEl('bkinfo');if(info&&on)info.innerHTML='<span class="spinner"></span> '+esc(msg||'Đang xử lý…')}
+async function bkEnsure(){
+  const o=bkOptions();if(!o){toast('Vui lòng chọn Từ ngày và Đến ngày hợp lệ (Từ ngày ≤ Đến ngày).');return null}
+  if(!state.total){toast('Chưa có dữ liệu ở tab “Import bán ra”.');return null}
+  const key=bkKey(o);if(bk.result&&bk.key===key)return bk.result;
+  bkBusy(true,'Đang gộp dữ liệu đã import…');await new Promise(r=>requestAnimationFrame(r));
+  try{
+    const {rows,scanned}=await bkCollect(o,n=>bkBusy(true,'Đã quét '+fmt(n)+' / '+fmt(state.total)+' dòng…'));
+    const groups=bkSummarize(rows,o);
+    bk.result={opts:o,rows,groups,scanned,period:bkPeriodStats(rows)};bk.key=key;bkSavePrefs();return bk.result;
+  }finally{bkBusy(false);bkRender()}
+}
+async function bkBuild(){try{const res=await bkEnsure();if(res)toast('Đã gộp '+fmt(res.rows.length)+' hóa đơn trong kỳ.')}catch(e){console.error(e);toast('Không tổng hợp được: '+(e&&e.message?e.message:'Lỗi không xác định'))}}
+async function bkExport(){
+  if(bk.busy)return;
+  try{
+    const res=await bkEnsure();if(!res)return;
+    if(!res.rows.length)return toast('Không có hóa đơn nào trong thời gian đã chọn.');
+    if(res.rows.length>1000000)return toast('Quá 1 triệu dòng – vượt giới hạn Excel. Hãy chia nhỏ thời gian.');
+    bkBusy(true,'Đang tạo file Excel '+fmt(res.rows.length)+' dòng…');await new Promise(r=>setTimeout(r,30));
+    const wb=bkBuildWorkbook(res);
+    XLSX.writeFile(wb,bkFileName(res.opts),{compression:true});
+    toast('Đã kết xuất bảng kê '+fmt(res.rows.length)+' hóa đơn + tổng hợp địa điểm, theo tháng và theo quý.');
+  }catch(e){console.error(e);toast('Không xuất được Excel: '+(e&&e.message?e.message:'Lỗi không xác định'))}
+  finally{bkBusy(false);bkRender()}
+}
+function bkRender(){
+  const info=bkEl('bkinfo'),holder=bkEl('bksummary');if(!info||!holder)return;
+  const o=bkOptions();
+  if(!bk.result){
+    info.innerHTML=o?'Thời gian đang chọn: <b>'+esc(bkPeriodLabel(o))+'</b> · Dữ liệu đã import: <b>'+fmt(state.total)+'</b> dòng. Bấm “Tổng hợp & xem trước” hoặc “Kết xuất Excel”.':'Chọn Từ ngày – Đến ngày để tổng hợp.';
+    ['bkk1','bkk2','bkk3','bkk4'].forEach(id=>bkEl(id).textContent='—');holder.innerHTML='<div class="card locsummary"><div class="empty">Chưa tổng hợp.</div></div>';return;
+  }
+  const res=bk.result,ro=res.opts,cancel=res.rows.filter(r=>r.cancelled).length,pay=res.rows.reduce((a,r)=>a+(bkMoney(r.v[15])||0),0);
+  info.innerHTML='Đã gộp <b>'+fmt(res.rows.length)+'</b> hóa đơn · Kỳ: <b>'+esc(bkPeriodLabel(ro))+'</b> (quét '+fmt(res.scanned)+' dòng đã import).';
+  bkEl('bkk1').textContent=fmt(res.rows.length);bkEl('bkk2').textContent=fmt(pay);bkEl('bkk3').textContent=fmt(cancel);bkEl('bkk4').textContent=fmt(new Set(res.rows.map(r=>r.mst+'|'+r.full)).size);
+  const unm=res.groups.flatMap(g=>g.lines.filter(l=>l.unmapped).map(l=>l.stat.full+' ('+g.business.name+')'));
+  let html=unm.length?'<div class="notice">⚠ Ký hiệu chưa gán địa điểm: <b>'+esc(unm.join(', '))+'</b>. Vẫn có trong bảng kê và hiện ở dòng mã “—”.</div>':'';
+  const label=bkPeriodLabel(ro);
+  res.groups.forEach(g=>{
+    const sum={count:0,pay:0,vat:0,pit:0};
+    const body=g.lines.map(l=>{const t=l.stat,vat=Math.round(t.pay*.01),pit=Math.round(t.pay*.005);sum.count+=t.count;sum.pay+=t.pay;sum.vat+=vat;sum.pit+=pit;return'<tr><td>'+esc(l.loc.id)+'</td><td>'+esc(l.loc.name)+'</td><td>'+esc(l.loc.address)+'</td><td>'+esc(t.full)+'</td><td class="num">'+fmt(t.count)+'</td><td class="num">'+fmt(t.pay)+'</td><td class="num">'+fmt(vat)+'</td><td class="num">'+fmt(pit)+'</td></tr>'}).join('');
+    html+='<div class="card locsummary"><h3>Tổng hợp riêng từng địa điểm · '+esc(g.business.name)+'</h3><p class="csub">Kỳ kê khai: '+esc(label)+'. Không gồm hóa đơn đã bị hủy / bị thay thế.</p><div style="overflow:auto"><table class="loctable"><thead><tr><th>Mã</th><th>Tên địa điểm</th><th>Địa chỉ</th><th>Ký hiệu HĐ</th><th class="num">Số HĐ</th><th class="num">Doanh thu</th><th class="num">GTGT 1%</th><th class="num">TNCN 0,5%</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="4">Cộng toàn hộ kinh doanh</td><td class="num">'+fmt(sum.count)+'</td><td class="num">'+fmt(sum.pay)+'</td><td class="num">'+fmt(sum.vat)+'</td><td class="num">'+fmt(sum.pit)+'</td></tr></tfoot></table></div></div>';
+  });
+  html+=bkPeriodPreview(res);
+  holder.innerHTML=html;
+}
+function bkInit(){
+  if(!bkEl('page-bangke'))return;
+  const now=new Date(),y=now.getFullYear();
+  bkEl('bkyear').innerHTML=Array.from({length:11},(_,i)=>'<option value="'+(y-5+i)+'">'+(y-5+i)+'</option>').join('');bkEl('bkyear').value=String(y);
+  bkEl('bkquarter').value=String(Math.floor(now.getMonth()/3)+1);
+  bkFillBusinesses();
+  const p=bkLoadPrefs();
+  if(p){if(p.mst&&[...bkEl('bkbusiness').options].some(x=>x.value===p.mst))bkEl('bkbusiness').value=p.mst;bkFillSymbols();if(p.symbol&&[...bkEl('bksymbol').options].some(x=>x.value===p.symbol))bkEl('bksymbol').value=p.symbol;bkEl('bkexclude').checked=p.exclude===true;if(p.sort)bkEl('bksort').value=p.sort}
+  if(p&&p.from&&p.to){bkEl('bkfrom').value=p.from;bkEl('bkto').value=p.to;bkEl('bkmonth').value=p.from.slice(0,7)}else bkPreset('thismonth');
+  bkEl('bkmonth').onchange=()=>bkPreset('month');
+  bkEl('bkquarterbtn').onclick=()=>bkPreset('quarter');
+  bkEl('bkyearbtn').onclick=()=>bkPreset('year');
+  document.querySelectorAll('[data-bkpreset]').forEach(b=>b.onclick=()=>bkPreset(b.dataset.bkpreset));
+  bkEl('bkfrom').onchange=()=>{if(!bkEl('bkto').value||bkEl('bkto').value<bkEl('bkfrom').value)bkEl('bkto').value=bkEl('bkfrom').value;bkInvalidate();bkSavePrefs()};
+  bkEl('bkto').onchange=()=>{bkInvalidate();bkSavePrefs()};
+  bkEl('bkbusiness').onchange=()=>{bkFillSymbols();bkInvalidate();bkSavePrefs()};
+  ['bksymbol','bkexclude','bksort'].forEach(id=>bkEl(id).onchange=()=>{bkInvalidate();bkSavePrefs()});
+  bkEl('bkbuild').onclick=bkBuild;bkEl('bkexport').onclick=bkExport;
+  document.querySelector('.nav[data-page="bangke"]').addEventListener('click',()=>{bkFillBusinesses();if(bk.result&&bk.key!==bkKey(bkOptions()||{}))bkInvalidate();else bkRender()});
+  bkRender();
+}
+bkInit();
 
 </script></body></html>
